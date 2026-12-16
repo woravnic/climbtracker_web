@@ -684,37 +684,7 @@ body[data-theme] .fab{background:var(--accent);color:#fff}
 body[data-theme] .progress i,body[data-theme] .bar>i{background:var(--accent)}
 body[data-theme] .chip.on,body[data-theme] .stats-filter-chip.on{border-color:var(--accent);background:rgba(191,87,0,.22);color:var(--text)}
 
-/* 1. Dark minimal (Log, Body) */
-body[data-theme=minimal]{--bg:#12171b;--surface:#1a2127;--surface2:#232c33;--card:#1a2127;--line:#2c363e;--text:#f3f1ea;--muted:#a3abb0}
-body[data-theme=minimal] .card,body[data-theme=minimal] .metric{border-radius:12px;border-color:var(--line);box-shadow:none}
-body[data-theme=minimal] .topbar{background:rgba(18,23,27,.94);border-bottom:1px solid var(--line)}
-body[data-theme=minimal] .tabbar{background:rgba(18,23,27,.96);border-top:1px solid var(--line)}
-body[data-theme=minimal] .topbar h1{font-size:18px;font-weight:600;letter-spacing:.02em}
-
-/* 2. Bold sporty (Projects) */
-body[data-theme=bold]{--bg:#0a0c0e;--surface:#171c20;--surface2:#222a30;--card:#171c20;--line:#333F48;--text:#fff;--muted:#b3b9bd}
-body[data-theme=bold] .topbar{background:#BF5700;border-bottom:0}
-body[data-theme=bold] .topbar h1,body[data-theme=bold] .icon-btn{color:#fff;text-transform:uppercase;letter-spacing:.08em;font-weight:900}
-body[data-theme=bold] .tabbar{background:#000;border-top:3px solid #BF5700}
-body[data-theme=bold] .card,body[data-theme=bold] .metric{border-radius:6px;border:0;border-left:5px solid #BF5700;background:var(--surface)}
-body[data-theme=bold] .card h3,body[data-theme=bold] .session-summary strong{text-transform:uppercase;letter-spacing:.05em;font-weight:900}
-body[data-theme=bold] .grade{font-size:30px;font-weight:900}
-body[data-theme=bold] .btn,body[data-theme=bold] .segmented button{border-radius:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
-body[data-theme=bold] .segmented button.active{background:#BF5700;color:#fff}
-body[data-theme=bold] .fab{border-radius:14px}
-body[data-theme=bold] .tab.active{color:#fff;box-shadow:inset 0 3px 0 #BF5700}
-
-/* 3. Soft & glassy (Stats) */
-body[data-theme=glass]{--bg:#10141a;--surface:rgba(255,255,255,.07);--surface2:rgba(255,255,255,.11);--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--text:#fff;--muted:#c3c8ca;background:radial-gradient(900px 520px at 90% -5%,rgba(191,87,0,.6),transparent 62%),radial-gradient(700px 520px at -10% 35%,rgba(51,63,72,.95),transparent 60%),#10141a;background-attachment:fixed}
-body[data-theme=glass] .card,body[data-theme=glass] .metric,body[data-theme=glass] .stats-chart-card,body[data-theme=glass] .stats-filter-panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,.25)}
-body[data-theme=glass] .topbar{background:rgba(16,20,26,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.12)}
-body[data-theme=glass] .tabbar{background:rgba(16,20,26,.45);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.12)}
-body[data-theme=glass] .chip,body[data-theme=glass] .stats-filter-chip,body[data-theme=glass] .segmented{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
-body[data-theme=glass] .segmented button.active{background:rgba(255,255,255,.2)}
-body[data-theme=glass] .btn{border-radius:99px}
-body[data-theme=glass] dialog{background:rgba(26,32,38,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-
-/* 4. Light & clean (Train) */
+/* Light & clean theme */
 body[data-theme=light]{--bg:#F4F2EC;--surface:#fff;--surface2:#ECE9E0;--card:#fff;--line:#D6D2C4;--text:#333F48;--muted:#6c767d;--accent-text:#BF5700;color-scheme:light}
 body[data-theme=light] .topbar{background:rgba(244,242,236,.92);border-bottom:1px solid var(--line)}
 body[data-theme=light] .tabbar{background:rgba(255,255,255,.95);border-top:1px solid var(--line)}
@@ -736,3 +706,20 @@ body[data-theme=light] .btn.danger{background:#fbe3e0;color:#a32a22}
 body[data-theme=light] dialog{background:#fff;color:var(--text);border-color:var(--line)}
 body[data-theme=light] .modal-head{background:rgba(255,255,255,.96);border-bottom-color:var(--line)}
 body[data-theme=light] dialog::backdrop{background:rgba(51,63,72,.45)}
+body[data-theme=light] .session-climbs,body[data-theme=light] .project-gym-climbs,body[data-theme=light] .swipe-delete-row,body[data-theme=light] .session-card details,body[data-theme=light] .project-gym-climbs>*{border-color:var(--line)}
+body[data-theme=light] .session-climbs{border-top:1px solid var(--line)}
+body[data-theme=light] .pill{background:#ECE9E0;color:var(--text)}
+body[data-theme=light] .flash{color:#B7791F}
+body[data-theme=light] .grade-wheel-wrap{background:#fff}
+body[data-theme=light] .grade-wheel-item.selected{color:var(--text)}
+body[data-theme=light] .grade-wheel-selection{background:rgba(191,87,0,.1)}
+body[data-theme=light] .attempt-stepper output{background:#fff;color:var(--text)}
+body[data-theme=light] .attempt-stepper button{background:var(--surface2);color:var(--text)}
+body[data-theme=light] .climb-form-actions,body[data-theme=light] dialog:has(#climbForm) .climb-form-actions{background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(51,63,72,.1)}
+body[data-theme=light] dialog:has(#climbForm),body[data-theme=light] dialog:has(#climbForm) .modal-body{background:#fff;color:var(--text)}
+body[data-theme=light] .log-type-tabs{box-shadow:0 6px 16px rgba(51,63,72,.12)}
+body[data-theme=light] .stats-filter-chip{background:#fff;border-color:var(--line);color:var(--text)}
+body[data-theme=light] .stats-filter-chip.on{background:rgba(191,87,0,.14);border-color:var(--accent)}
+body[data-theme=light] .stats-clear-btn{color:var(--text)}
+body[data-theme=light] .vertical-grade-track{background:#E6E2D6}
+body[data-theme=light] .stat-pie-hole{background:#fff;color:var(--text)}
