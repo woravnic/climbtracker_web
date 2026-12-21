@@ -3,24 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#15171b" />
+  <meta name="theme-color" content="#f8f5ed" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Climb Tracker" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Climbtracker" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono&display=swap" />
   <link rel="stylesheet" href="styles.css" />
-  <title>Climb Tracker</title>
+  <title>Climbtracker</title>
 </head>
 <body>
-  <header class="topbar"><h1 id="pageTitle">Climb Tracker</h1><button id="pageAction" class="icon-btn hidden" aria-label="Settings">⚙︎</button></header>
+  <header class="topbar">
+    <div class="wordmark"><span class="wordmark-mark"><img src="assets/mark.svg" alt="" width="20" height="20" /></span><span class="wordmark-text">Climbtracker</span></div>
+    <button id="pageAction" class="icon-btn hidden" aria-label="Settings">⚙︎</button>
+  </header>
+  <div class="page-head"><h1 id="pageTitle">Your climb log</h1></div>
   <main id="app" class="content"></main>
   <nav class="tabbar" aria-label="Main navigation">
-    <button data-tab="log" class="tab active"><span>⌂</span><small>Log</small></button>
-    <button data-tab="projects" class="tab"><span>★</span><small>Projects</small></button>
-    <button data-tab="stats" class="tab"><span>▥</span><small>Stats</small></button>
-    <button data-tab="train" class="tab"><span>▲</span><small>Train</small></button>
-    <button data-tab="body" class="tab"><span>◉</span><small>Body</small></button>
+    <button data-tab="log" class="tab active"><span class="tab-ico"><i class="ico"></i></span><small>Log</small></button>
+    <button data-tab="projects" class="tab"><span class="tab-ico"><i class="ico"></i></span><small>Projects</small></button>
+    <button data-tab="stats" class="tab"><span class="tab-ico"><i class="ico"></i></span><small>Stats</small></button>
+    <button data-tab="train" class="tab"><span class="tab-ico"><i class="ico"></i></span><small>Train</small></button>
+    <button data-tab="body" class="tab"><span class="tab-ico"><i class="ico"></i></span><small>Body</small></button>
   </nav>
   <dialog id="modal"></dialog>
   <input id="csvInput" type="file" accept=".csv,text/csv" hidden />
