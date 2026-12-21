@@ -33,6 +33,7 @@
 
 /* ---------- Base ---------- */
 *{box-sizing:border-box}
+html{background:var(--bg)}
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.4}
@@ -54,7 +55,7 @@ label{display:grid;gap:7px;font-size:13px;font-weight:600;line-height:15px;color
 .ico{display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 
 /* ---------- App chrome ---------- */
-.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:calc(var(--topbar-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 20px 0;background:rgba(248,245,237,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:calc(var(--topbar-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 20px 0;background:var(--bg)}
 .wordmark{display:flex;align-items:center;gap:8px}
 .wordmark-mark{display:flex;padding:5px;border-radius:8px;background:var(--ink)}
 .wordmark-mark img{display:block;width:20px;height:20px}
