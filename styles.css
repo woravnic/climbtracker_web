@@ -266,6 +266,9 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .stats-clear-btn{padding:7px 11px;font-size:12px}
 .stats-filter-group{display:grid;gap:7px}
 .stats-filter-label{font:400 10px/12px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.active-filters{display:flex;flex-wrap:wrap;gap:6px}
+.active-filter-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 10px;overflow-wrap:anywhere}
+.active-filter-x{font-size:14px;line-height:1;font-weight:400;opacity:.7}
 .stats-filter-chips{display:flex;flex-wrap:wrap;gap:6px;width:100%;min-width:0}
 .stats-filter-chip{max-width:100%;padding:9px 11px;overflow-wrap:anywhere}
 
