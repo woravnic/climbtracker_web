@@ -228,8 +228,8 @@ function makeVerticalGradeChart(items){
   const peak=items.findIndex(x=>x.value===max);
   return `<div class="vertical-grade-chart" role="img" aria-label="Grade distribution"><div class="vertical-grade-bars">${items.map((item,index)=>`<div class="vertical-grade-col${index===peak?' is-peak':''}"><div class="vertical-grade-value">${item.value}</div><div class="vertical-grade-track"><div class="vertical-grade-fill" style="height:${Math.max(1,item.value/max*100)}%"></div></div><div class="vertical-grade-label">${esc(item.label)}</div></div>`).join('')}</div></div>`;
 }
-// Sends at V4+: one bar per month (or per week when filtered to the last month), stacked by exact grade (easiest at the bottom).
-const MONTHLY_MIN_GRADE=4,MONTHLY_MAX_MONTHS=12;
+// Sends at V4+ (boulder) or 5.10b+ (sport): one bar per month (or per week when filtered to the last month), stacked by exact grade (easiest at the bottom).
+const MONTHLY_MIN_GRADE={Boulder:'4',Sport:'10b'},MONTHLY_MAX_MONTHS=12;
 // Ordered hue ramp (gold → orange → red → magenta → purple → indigo → navy) so neighbouring grades stay distinct.
 const MONTHLY_PALETTE=[[244,201,93],[242,145,60],[224,84,52],[184,40,84],[133,45,135],[86,62,163],[42,82,150],[24,44,82]];
 function monthlyGradeColor(i,n){const P=MONTHLY_PALETTE,t=(n>1?i/(n-1):1)*(P.length-1),lo=Math.floor(t),hi=Math.min(P.length-1,lo+1),f=t-lo;return `rgb(${P[lo].map((v,k)=>Math.round(v+(P[hi][k]-v)*f)).join(',')})`}
@@ -242,22 +242,23 @@ function sendBuckets(sends,weekly){
   for(let k=first;k<=now;k++){const d=new Date(Math.floor(k/12),k%12,1),mon=fmt(d,{month:'short'});out.push({key:k,label:multiYear&&d.getMonth()===0?`${mon} ’${String(d.getFullYear()).slice(2)}`:mon})}
   return {buckets:out,keyOf:c=>monthKey(c.date)};
 }
-function makeMonthlyGradeChart(climbs,weekly){
-  const sends=climbs.filter(c=>parseInt(c.grade,10)>=MONTHLY_MIN_GRADE);
-  if(!sends.length)return `<div class="chart-empty">No sends at V${MONTHLY_MIN_GRADE} or above ${weekly?'in the last month':'yet'}</div>`;
-  const grades=[...new Set(sends.map(c=>parseInt(c.grade,10)))].sort((a,b)=>a-b);
+function makeMonthlyGradeChart(climbs,weekly,type){
+  const min=MONTHLY_MIN_GRADE[type],minScore=gradeScore(min),fmtG=g=>(type==='Boulder'?'V':'5.')+g;
+  const sends=climbs.filter(c=>c.grade&&gradeScore(c.grade)>=minScore);
+  if(!sends.length)return `<div class="chart-empty">No sends at ${fmtG(min)} or above ${weekly?'in the last month':'yet'}</div>`;
+  const grades=[...new Set(sends.map(c=>c.grade))].sort((a,b)=>gradeScore(a)-gradeScore(b));
   const {buckets,keyOf}=sendBuckets(sends,weekly),byKey=new Map(buckets.map(b=>(b.counts=Object.fromEntries(grades.map(g=>[g,0])),b.total=0,[b.key,b])));
-  sends.forEach(c=>{const b=byKey.get(keyOf(c));if(b){b.counts[parseInt(c.grade,10)]++;b.total++}});
+  sends.forEach(c=>{const b=byKey.get(keyOf(c));if(b){b.counts[c.grade]++;b.total++}});
   const max=Math.max(1,...buckets.map(b=>b.total)),pct=statsMonthlyPct;
-  const bars=buckets.map(b=>{const segs=grades.filter(g=>b.counts[g]).map(g=>`<div class="monthly-seg" style="height:${b.counts[g]/b.total*100}%;background:${monthlyGradeColor(grades.indexOf(g),grades.length)}" title="V${g}: ${b.counts[g]}"></div>`).join('');
+  const bars=buckets.map(b=>{const segs=grades.filter(g=>b.counts[g]).map(g=>`<div class="monthly-seg" style="height:${b.counts[g]/b.total*100}%;background:${monthlyGradeColor(grades.indexOf(g),grades.length)}" title="${esc(fmtG(g))}: ${b.counts[g]}"></div>`).join('');
     return `<div class="vertical-grade-col"><div class="vertical-grade-value">${b.total?(pct?'100%':b.total):''}</div><div class="vertical-grade-track"><div class="monthly-bar" style="height:${b.total?(pct?100:b.total/max*100):0}%">${segs}</div></div><div class="vertical-grade-label">${b.label}</div></div>`}).join('');
-  const legend=grades.map((g,i)=>`<span class="monthly-key"><i style="background:${monthlyGradeColor(i,grades.length)}"></i>V${g}</span>`).join('');
-  return `<div class="vertical-grade-chart" role="img" aria-label="Sends at V${MONTHLY_MIN_GRADE} and above by ${weekly?'week':'month'}"><div class="vertical-grade-bars">${bars}</div></div><div class="monthly-legend">${legend}</div>`;
+  const legend=grades.map((g,i)=>`<span class="monthly-key"><i style="background:${monthlyGradeColor(i,grades.length)}"></i>${esc(fmtG(g))}</span>`).join('');
+  return `<div class="vertical-grade-chart" role="img" aria-label="Sends at ${fmtG(min)} and above by ${weekly?'week':'month'}"><div class="vertical-grade-bars">${bars}</div></div><div class="monthly-legend">${legend}</div>`;
 }
-function monthlyGradeCard(climbs){
+function monthlyGradeCard(climbs,type){
   const weekly=statsRange==='month';
   const toggle=`<div class="chart-toggle" role="group" aria-label="Show as"><button type="button" class="${statsMonthlyPct?'':'on'}" onclick="statsMonthlyPct=false;renderStats()">Count</button><button type="button" class="${statsMonthlyPct?'on':''}" onclick="statsMonthlyPct=true;renderStats()">%</button></div>`;
-  return `<div class="stats-chart-card"><div class="chart-head"><div><div class="chart-eyebrow">Progress</div><div class="stats-chart-title">Sends by ${weekly?'week':'month'}</div></div>${toggle}</div>${makeMonthlyGradeChart(climbs,weekly)}</div>`;
+  return `<div class="stats-chart-card"><div class="chart-head"><div><div class="chart-eyebrow">Progress</div><div class="stats-chart-title">Sends by ${weekly?'week':'month'}</div></div>${toggle}</div>${makeMonthlyGradeChart(climbs,weekly,type)}</div>`;
 }
 function renderStats(){
   const base=state.climbs.filter(c=>!c.isProject&&c.type===statsType);
@@ -283,7 +284,7 @@ function renderStats(){
   </div>
   <div class="metric-grid"><div class="metric"><strong>${cs.length}</strong><small>Total climbs</small></div><div class="metric"><strong>${sessions.size?(cs.length/sessions.size).toFixed(1):'—'}</strong><small>Climbs / session</small></div><div class="metric"><strong>${cs.length?(cs.reduce((n,c)=>n+c.attempts,0)/cs.length).toFixed(1):'—'}</strong><small>Avg. attempts</small></div><div class="metric hot"><strong>${hard?displayGrade(hard):'—'}</strong><small>Hardest grade</small></div><div class="metric"><strong>${flashes?(statsType==='Boulder'?'V':'5.')+flashes:'—'}</strong><small>Flash grade</small></div><div class="metric"><strong>${cs.length?Math.round(cs.filter(c=>c.isFlash).length/cs.length*100)+'%':'—'}</strong><small>Flash rate</small></div></div>
   ${statsGrade?'':`${statsCard('Grade profile','Grade distribution',makeVerticalGradeChart(gradeItems),gradeItems.length?`${gradeItems[0].label}–${gradeItems[gradeItems.length-1].label}`:'')}`}
-  ${statsType==='Boulder'?monthlyGradeCard(cs):''}
+  ${monthlyGradeCard(cs,statsType)}
   ${statsCard('Location','Climbs by gym',makeStatPieChart(gymItems,{ariaLabel:'Climbs by gym',centerLabel:'Climbs'}))}
   ${statsCard('Terrain','Inclines',makeStatPieChart(inclineItems,{ariaLabel:'Incline distribution',centerLabel:'Climbs'}))}
   ${statsCard('Grips','Hold types',makeStatPieChart(holdItems,{ariaLabel:'Hold type distribution',centerLabel:'Uses'}))}
