@@ -318,7 +318,7 @@ function renderStats(){
   </div>
   <div class="metric-grid"><div class="metric"><strong>${cs.length}</strong><small>Total climbs</small></div><div class="metric"><strong>${sessions.size?(cs.length/sessions.size).toFixed(1):'—'}</strong><small>Climbs / session</small></div><div class="metric"><strong>${cs.length?(cs.reduce((n,c)=>n+c.attempts,0)/cs.length).toFixed(1):'—'}</strong><small>Avg. attempts</small></div>${statsGrade?'':`<div class="metric hot"><strong>${hard?displayGrade(hard):'—'}</strong><small>Hardest grade</small></div><div class="metric"><strong>${flashes?(statsType==='Boulder'?'V':'5.')+flashes:'—'}</strong><small>Flash grade</small></div>`}<div class="metric"><strong>${cs.length?Math.round(cs.filter(c=>c.isFlash).length/cs.length*100)+'%':'—'}</strong><small>Flash rate</small></div></div>
   ${statsGrade?'':`${statsCard('Grade profile','Grade distribution',makeVerticalGradeChart(gradeItems),gradeItems.length?`${gradeItems[0].label}–${gradeItems[gradeItems.length-1].label}`:'')}`}
-  ${monthlyGradeCard(cs,statsType)}
+  ${statsGrade&&gradeScore(statsGrade)<gradeScore(MONTHLY_MIN_GRADE[statsType])?'':monthlyGradeCard(cs,statsType)}
   ${statsGym?'':statsCard('Location','Climbs by gym',makeStatPieChart(gymItems,{ariaLabel:'Climbs by gym',centerLabel:'Climbs'}))}
   ${statsIncline?'':statsCard('Terrain','Inclines',makeStatPieChart(inclineItems,{ariaLabel:'Incline distribution',centerLabel:'Climbs'}))}
   ${statsCard('Grips','Hold types',makeStatPieChart(holdItems,{ariaLabel:'Hold type distribution',centerLabel:'Uses'}))}
