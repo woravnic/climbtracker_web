@@ -325,3 +325,13 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .chart-tooltip{position:absolute;z-index:20;min-width:92px;padding:7px 10px;border-radius:10px;background:var(--ink);color:var(--on-dark);box-shadow:0 6px 18px rgba(36,43,34,.28);font-size:12px;line-height:1.25;text-align:center;pointer-events:none}
 .chart-tooltip strong,.chart-tooltip span{display:block}
 .chart-tooltip span{margin-top:2px;color:var(--coral);font-weight:700}
+/* Monthly V4+ sends: stacked bars, one segment per grade */
+.monthly-bar{display:flex;flex-direction:column-reverse;width:100%;overflow:hidden;border-radius:6px}
+.monthly-seg{flex:none;width:100%;box-shadow:inset 0 1px 0 var(--surface)}
+.monthly-bar .monthly-seg:last-child{box-shadow:none}
+.monthly-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:-8px}
+.monthly-key{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;line-height:13px;color:var(--muted)}
+.monthly-key i{width:10px;height:10px;border-radius:3px}
+.chart-toggle{flex:none;display:flex;padding:2px;border-radius:30px;background:var(--chip)}
+.chart-toggle button{padding:4px 9px;border:0;border-radius:30px;background:none;color:var(--muted);font:400 10px/12px var(--font-mono);-webkit-tap-highlight-color:transparent}
+.chart-toggle button.on{background:var(--surface);color:var(--ink)}

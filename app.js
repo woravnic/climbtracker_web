@@ -5,7 +5,7 @@ const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 const DRIVE_BACKUP_NAME='Climbtracker_Backup.csv';
 let googleTokenClient=null,googleRestoreTokenClient=null;
 const defaults={climbs:[],logs:[],gyms:[],crags:[],workouts:[],calorieGoal:0};
-let state=load(),tab='log',logType='Boulder',projectsType='Boulder',statsType='Boulder',statsSportStyle=null,statsSetting=null,statsGrade=null,statsGym=null,statsIncline=null,statsHold=null,statsMove=null,statsRange=null,calorieEntryDate=dayStart(),bodyChartRange=7,statsFiltersOpen=false;
+let state=load(),tab='log',logType='Boulder',projectsType='Boulder',statsType='Boulder',statsSportStyle=null,statsSetting=null,statsGrade=null,statsGym=null,statsIncline=null,statsHold=null,statsMove=null,statsRange=null,statsMonthlyPct=false,calorieEntryDate=dayStart(),bodyChartRange=7,statsFiltersOpen=false;
 const inclines=['Slab','Vertical','Overhang','Roof','Chimney'];
 const holds=['Jug','Crimp','Sloper','Pinch','Pocket','Volume','Crack','Arete'];
 const moves=['Cross','Gaston','Campus','Throw','Lockoff','Heel Hook','Toe Hook','Drop Knee','High Foot','Kneebar','Bat-Hang','Dyno','Paddle','Step-Up','Lache','Coordo','Press','Mantle','Balance','Fist Jam','Hand Jam'];
@@ -228,6 +228,28 @@ function makeVerticalGradeChart(items){
   const peak=items.findIndex(x=>x.value===max);
   return `<div class="vertical-grade-chart" role="img" aria-label="Grade distribution"><div class="vertical-grade-bars">${items.map((item,index)=>`<div class="vertical-grade-col${index===peak?' is-peak':''}"><div class="vertical-grade-value">${item.value}</div><div class="vertical-grade-track"><div class="vertical-grade-fill" style="height:${Math.max(1,item.value/max*100)}%"></div></div><div class="vertical-grade-label">${esc(item.label)}</div></div>`).join('')}</div></div>`;
 }
+// Monthly sends at V4+: one bar per month, stacked by exact grade (easiest at the bottom).
+const MONTHLY_MIN_GRADE=4,MONTHLY_MAX_MONTHS=12;
+function monthlyGradeColor(i,n){const a=[246,201,182],b=[122,36,21],t=n>1?i/(n-1):1;return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')})`}
+function makeMonthlyGradeChart(climbs){
+  const sends=climbs.filter(c=>parseInt(c.grade,10)>=MONTHLY_MIN_GRADE);
+  if(!sends.length)return `<div class="chart-empty">No sends at V${MONTHLY_MIN_GRADE} or above yet</div>`;
+  const monthKey=d=>{const x=new Date(d);return x.getFullYear()*12+x.getMonth()};
+  const now=monthKey(Date.now()),first=Math.max(Math.min(...sends.map(c=>monthKey(c.date))),now-MONTHLY_MAX_MONTHS+1);
+  const grades=[...new Set(sends.map(c=>parseInt(c.grade,10)))].sort((a,b)=>a-b);
+  const months=[];for(let k=first;k<=now;k++)months.push({k,counts:Object.fromEntries(grades.map(g=>[g,0])),total:0});
+  sends.forEach(c=>{const m=months[monthKey(c.date)-first];if(m){m.counts[parseInt(c.grade,10)]++;m.total++}});
+  const max=Math.max(1,...months.map(m=>m.total)),pct=statsMonthlyPct,multiYear=Math.floor(months[0].k/12)!==Math.floor(now/12);
+  const label=k=>{const d=new Date(Math.floor(k/12),k%12,1),mon=d.toLocaleString('en-US',{month:'short'});return multiYear&&d.getMonth()===0?`${mon} ’${String(d.getFullYear()).slice(2)}`:mon};
+  const bars=months.map(m=>{const segs=grades.filter(g=>m.counts[g]).map(g=>`<div class="monthly-seg" style="height:${m.counts[g]/m.total*100}%;background:${monthlyGradeColor(grades.indexOf(g),grades.length)}" title="V${g}: ${m.counts[g]}"></div>`).join('');
+    return `<div class="vertical-grade-col"><div class="vertical-grade-value">${m.total?(pct?'100%':m.total):''}</div><div class="vertical-grade-track"><div class="monthly-bar" style="height:${m.total?(pct?100:m.total/max*100):0}%">${segs}</div></div><div class="vertical-grade-label">${label(m.k)}</div></div>`}).join('');
+  const legend=grades.map((g,i)=>`<span class="monthly-key"><i style="background:${monthlyGradeColor(i,grades.length)}"></i>V${g}</span>`).join('');
+  return `<div class="vertical-grade-chart" role="img" aria-label="Sends at V${MONTHLY_MIN_GRADE} and above by month"><div class="vertical-grade-bars">${bars}</div></div><div class="monthly-legend">${legend}</div>`;
+}
+function monthlyGradeCard(climbs){
+  const toggle=`<div class="chart-toggle" role="group" aria-label="Show as"><button type="button" class="${statsMonthlyPct?'':'on'}" onclick="statsMonthlyPct=false;renderStats()">Count</button><button type="button" class="${statsMonthlyPct?'on':''}" onclick="statsMonthlyPct=true;renderStats()">%</button></div>`;
+  return `<div class="stats-chart-card"><div class="chart-head"><div><div class="chart-eyebrow">Progress</div><div class="stats-chart-title">Sends by month</div></div>${toggle}</div>${makeMonthlyGradeChart(climbs)}</div>`;
+}
 function renderStats(){
   const base=state.climbs.filter(c=>!c.isProject&&c.type===statsType);
   const grades=[...new Set(base.map(c=>c.grade).filter(Boolean))].sort((a,b)=>gradeScore(a)-gradeScore(b));
@@ -252,6 +274,7 @@ function renderStats(){
   </div>
   <div class="metric-grid"><div class="metric"><strong>${cs.length}</strong><small>Total climbs</small></div><div class="metric"><strong>${sessions.size?(cs.length/sessions.size).toFixed(1):'—'}</strong><small>Climbs / session</small></div><div class="metric"><strong>${cs.length?(cs.reduce((n,c)=>n+c.attempts,0)/cs.length).toFixed(1):'—'}</strong><small>Avg. attempts</small></div><div class="metric hot"><strong>${hard?displayGrade(hard):'—'}</strong><small>Hardest grade</small></div><div class="metric"><strong>${flashes?(statsType==='Boulder'?'V':'5.')+flashes:'—'}</strong><small>Flash grade</small></div><div class="metric"><strong>${cs.length?Math.round(cs.filter(c=>c.isFlash).length/cs.length*100)+'%':'—'}</strong><small>Flash rate</small></div></div>
   ${statsGrade?'':`${statsCard('Grade profile','Grade distribution',makeVerticalGradeChart(gradeItems),gradeItems.length?`${gradeItems[0].label}–${gradeItems[gradeItems.length-1].label}`:'')}`}
+  ${statsType==='Boulder'?monthlyGradeCard(cs):''}
   ${statsCard('Location','Climbs by gym',makeStatPieChart(gymItems,{ariaLabel:'Climbs by gym',centerLabel:'Climbs'}))}
   ${statsCard('Terrain','Inclines',makeStatPieChart(inclineItems,{ariaLabel:'Incline distribution',centerLabel:'Climbs'}))}
   ${statsCard('Grips','Hold types',makeStatPieChart(holdItems,{ariaLabel:'Hold type distribution',centerLabel:'Uses'}))}
