@@ -254,6 +254,7 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 
 .metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .metric-grid:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric-grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .metric{display:flex;flex-direction:column;gap:4px;min-width:0;padding:17px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .metric strong{order:1;font:700 25px/30px var(--font-display);color:var(--ink);overflow-wrap:anywhere}
 .metric small{order:2;font-size:11px;line-height:13px;color:var(--muted)}
@@ -340,3 +341,5 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .chart-toggle{flex:none;display:flex;padding:2px;border-radius:30px;background:var(--chip)}
 .chart-toggle button{padding:4px 9px;border:0;border-radius:30px;background:none;color:var(--muted);font:400 10px/12px var(--font-mono);-webkit-tap-highlight-color:transparent}
 .chart-toggle button.on{background:var(--surface);color:var(--ink)}
+.chart-toggle.disabled{opacity:.45}
+.chart-toggle button:disabled{cursor:default}
