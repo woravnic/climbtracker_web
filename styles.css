@@ -57,7 +57,7 @@ label{display:grid;gap:7px;font-size:13px;font-weight:600;line-height:15px;color
 /* ---------- App chrome ---------- */
 /* iOS 26+ blurs the top of the page under the status bar unless an opaque, full-width
    fixed element touches the top edge; this strip (same color as the page) is that element. */
-.top-edge{position:fixed;top:0;left:0;right:0;z-index:4;height:max(12px,env(safe-area-inset-top));background:var(--bg)}
+.top-edge{position:fixed;top:0;left:0;right:0;z-index:4;height:max(8px,env(safe-area-inset-top));background:var(--bg)}
 .topbar{position:static;z-index:5;display:flex;align-items:center;justify-content:space-between;height:calc(var(--topbar-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 20px 0;background:var(--bg)}
 .wordmark{display:flex;align-items:center;gap:8px}
 .wordmark-mark{display:block;flex:none;width:30px;height:30px;border-radius:8px}
