@@ -138,6 +138,10 @@ dialog::backdrop{background:rgba(36,43,34,.45)}
 .modal-body{min-width:0;padding:16px}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:16px}
 .screen-head{padding:10px 20px;border-bottom:0}
+.settings{display:grid;gap:22px}
+.settings-section{display:grid;gap:12px}
+.settings-section+.settings-section{padding-top:20px;border-top:1px solid var(--line)}
+.settings-heading{margin:0;font:400 11px/13px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .screen-title{margin:0 0 14px;font-size:38px;line-height:45px}
 
 /* Log-a-climb sheet */
