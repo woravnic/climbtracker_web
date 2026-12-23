@@ -465,7 +465,7 @@ function addCalories(){const n=parseInt(document.querySelector('#calInput').valu
 function deleteCal(i){const l=selectedCalorieLog();if(!l)return;const arr=(l.calorieHistory||'').split(',').filter(Boolean),n=parseInt(arr[i])||0;arr.splice(i,1);l.calories=Math.max(0,(l.calories||0)-n);l.calorieHistory=arr.length?arr.join(','):null;save()}
 function saveWeight(){const n=parseFloat(document.querySelector('#weightInput').value);if(!Number.isFinite(n))return;upsertLog(dayStart(),{weight:n});save()}
 function showWeightForm(){const l=todayLog();openModal('Update Weight',`<form id="weightForm" class="form-grid"><label>Weight (lbs)<input id="modalWeight" type="number" step="0.1" value="${l?.weight||''}"></label><div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`,()=>document.querySelector('#weightForm').onsubmit=e=>{e.preventDefault();const n=parseFloat(document.querySelector('#modalWeight').value);if(Number.isFinite(n)){upsertLog(dayStart(),{weight:n});closeModal();save()}})}
-const THEME_KEY='climbtracker.theme',THEME_COLORS={light:'#f8f5ed',dark:'#161a15'};
+const THEME_KEY='climbtracker.theme',THEME_COLORS={light:'#f8f5ed',dark:'#1a1714'};
 function currentTheme(){return document.documentElement.dataset.theme==='dark'?'dark':'light'}
 function applyTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=THEME_COLORS[t]}
 function setTheme(t){localStorage.setItem(THEME_KEY,t);applyTheme(t);document.querySelectorAll('#themeToggle button').forEach(b=>b.classList.toggle('active',b.dataset.theme===t))}

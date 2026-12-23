@@ -38,31 +38,34 @@
 
 /* Dark theme: same tokens, re-valued. --inverse is the dark card / active-pill surface. */
 :root[data-theme="dark"]{
-  --bg:#161a15;
-  --surface:#1f241d;
-  --sunken:#1b1f19;
-  --chip:#2a3027;
-  --line:#363d32;
-  --ink:#ece8dd;
-  --muted:#a6ad9d;
+  --bg:#1a1714;
+  --surface:#24201c;
+  --sunken:#1f1c18;
+  --chip:#2f2a25;
+  --line:#3b352f;
+  --ink:#d4cec4;
+  --muted:#9a938a;
   --accent:#d65a3e;
   --accent-hot:#ec7453;
   --accent-tint:#3b231b;
   --accent-soft:#3b231b;
   --accent-line:#6b3424;
-  --sage:#252d22;
-  --sage-ink:#c4d0bb;
+  --sage:#2d2a22;
+  --sage-ink:#cfc8b2;
   --bar:#8aa386;
-  --inverse:#2c3429;
-  --grid:#2c3229;
-  --axis:#545b4e;
+  --inverse:#312b26;
+  --grid:#302b26;
+  --axis:#5c554d;
   --press:rgba(255,255,255,.08);
+  --on-dark:#e4ded4;
+  --on-dark-muted:#b5aea4;
+  --on-dark-label:#c2bbb0;
   --backdrop:rgba(0,0,0,.6);
   color-scheme:dark;
 }
 :root[data-theme="dark"] .attempt-stepper button img{filter:invert(1)}
 :root[data-theme="dark"] .segmented button.active{background:var(--ink);color:var(--bg)}
-:root[data-theme="dark"] .chart-toggle button.on{background:#444c40}
+:root[data-theme="dark"] .chart-toggle button.on{background:#48413a}
 
 /* ---------- Base ---------- */
 *{box-sizing:border-box}
