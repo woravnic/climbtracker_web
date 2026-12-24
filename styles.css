@@ -221,7 +221,8 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .milestone strong{font:700 49px/58px var(--font-display);color:var(--on-dark);white-space:nowrap}
 .milestone small{font-size:12px;font-weight:600;line-height:14px;color:var(--on-dark-muted)}
 .milestone.peak strong{color:var(--coral)}
-.log-today{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:18px;padding-top:14px;border-top:1px solid rgba(255,252,245,.16)}
+/* Spans to the card's edges on a solid fill so the contour stops at the divider, drawn as an inset 1px line. */
+.log-today{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:18px;margin:0 -18px -24px;padding:14px 18px 24px;background:linear-gradient(rgba(255,252,245,.16),rgba(255,252,245,.16)) 18px 0/calc(100% - 36px) 1px no-repeat,var(--inverse)}
 .log-today-label{font-weight:600}
 .log-today small{color:var(--on-dark-muted)}
 .log-today .accent{color:var(--coral)}
@@ -261,6 +262,8 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .swipe-delete-row .climb-row{position:relative;z-index:2;padding:11px 0;border-top:0;background:var(--surface);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .swipe-delete-action{position:absolute;z-index:1;top:0;right:0;bottom:0;width:86px;border:0;background:var(--accent);color:var(--on-dark);font:inherit;font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .swipe-delete-row.delete-open .swipe-delete-action{box-shadow:inset 1px 0 rgba(255,255,255,.12)}
+.swipe-send-action{position:absolute;z-index:1;top:0;left:0;bottom:0;width:86px;border:0;background:var(--bar);color:var(--surface);font:inherit;font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.log-attempt-btn{flex:none;margin:0;padding:7px 10px;font-size:12px;white-space:nowrap}
 
 /* ---------- Projects tab ---------- */
 .project-gym-card:not([open]) .project-gym-climbs{display:none}
@@ -272,7 +275,7 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .project-gym-climbs .project-swipe-row{position:relative;overflow:hidden;border:0;border-radius:14px;background:var(--sunken)}
 .project-gym-climbs .project-swipe-row .swipe-delete-action{z-index:1;border-radius:0 14px 14px 0}
 .project-gym-climbs .project-card{position:relative;z-index:2;width:100%;min-height:132px;padding:14px 54px 14px 14px;border:0;border-radius:14px;background:var(--sunken);-webkit-tap-highlight-color:transparent;touch-action:pan-y}
-.project-gym-climbs .project-card:active{transform:scale(.99)}
+.project-gym-climbs .project-swipe-row:not(.delete-open):active{transform:scale(.99)}
 .project-card-main{display:grid;gap:2px}
 .project-type-label{line-height:1.25}
 .project-attempt-count{margin-top:2px;font-size:13px;line-height:1.25}
