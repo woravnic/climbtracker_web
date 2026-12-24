@@ -247,7 +247,11 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .session-card[open]>.session-summary .session-chevron{transform:rotate(180deg)}
 .session-summary-right{display:flex;align-items:center;gap:0;margin-left:auto}
 .card>h3+.body-log-row{margin-top:8px}
-.session-climbs{padding:0 12px 4px;border-top:1px solid var(--line)}
+/* Rows run edge to edge so swipe actions fill the card; the 12px inset lives on each row's content, which also draws the inset divider. */
+.session-climbs{border-top:1px solid var(--line)}
+.session-climbs .swipe-delete-row{border-top:0}
+.session-climbs .swipe-delete-row .climb-row{padding:11px 12px;background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat,var(--surface)}
+.session-climbs .swipe-delete-row:first-child .climb-row{background:var(--surface)}
 .climb-row{padding:11px 0;border-top:1px solid var(--line)}
 .session-climbs .climb-row:first-child{border-top:0}
 .climb-row.tried .grade{opacity:.55}
