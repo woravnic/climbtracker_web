@@ -5,7 +5,7 @@ const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 const DRIVE_BACKUP_NAME='Climbtracker_Backup.csv';
 let googleTokenClient=null,googleRestoreTokenClient=null;
 const defaults={climbs:[],logs:[],gyms:[],crags:[],workouts:[],calorieGoal:0};
-let state=load(),tab='log',logType='Boulder',projectsType='Boulder',statsType='Boulder',statsSportStyle=null,statsSetting=null,statsGrade=null,statsGym=null,statsIncline=null,statsHold=null,statsMove=null,statsRange=null,statsMonthlyPct=false,calorieEntryDate=dayStart(),bodyChartRange=7,statsFiltersOpen=false;
+let state=load(),tab='log',logType='Boulder',projectsType='Boulder',statsType='Boulder',statsSportStyle=null,statsSetting=null,statsGradeMin=null,statsGradeMax=null,statsGym=null,statsIncline=null,statsHold=null,statsMove=null,statsRange=null,statsMonthlyPct=false,calorieEntryDate=dayStart(),bodyChartRange=7,statsFiltersOpen=false;
 const inclines=['Slab','Vertical','Overhang','Roof','Chimney'];
 const holds=['Jug','Crimp','Sloper','Pinch','Pocket','Volume','Crack','Arete'];
 const moves=['Cross','Gaston','Campus','Throw','Lockoff','Heel Hook','Toe Hook','Drop Knee','High Foot','Kneebar','Bat-Hang','Dyno','Paddle','Step-Up','Lache','Coordo','Press','Mantle','Balance','Fist Jam','Hand Jam'];
@@ -29,7 +29,7 @@ function setTab(next){tab=next;document.querySelectorAll('.tab').forEach(b=>b.cl
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 const MAIN_TABS=['log','projects','stats','train','body'];
 let swipeStart=null,tabAnimating=false,swipeSurface=null;
-function swipeBlockedTarget(target){return !!target.closest('dialog,input,select,textarea,button,a,.grade-wheel,.attempt-stepper,.swipe-delete-row,.chart-point-group')}
+function swipeBlockedTarget(target){return !!target.closest('dialog,input,select,textarea,button,a,.grade-wheel,.attempt-stepper,.swipe-delete-row,.grade-range-slider,.chart-point-group')}
 function getSwipeSurface(){return app.querySelector(':scope > .stack')||app.firstElementChild}
 function clearSurfaceMotion(surface=swipeSurface){if(surface){surface.style.transition='';surface.style.transform='';surface.style.willChange='';surface.style.pointerEvents=''}swipeSurface=null}
 function springSurfaceHome(surface){if(!surface)return;surface.style.transition='transform 180ms cubic-bezier(.22,.8,.32,1)';surface.style.transform='translate3d(0,0,0)';setTimeout(()=>clearSurfaceMotion(surface),190)}
@@ -225,7 +225,8 @@ function filteredStats(){return state.climbs.filter(c=>{
   if(statsRange==='month'&&c.date<statsRangeStart())return false;
   if(statsSportStyle&&c.sportStyle!==statsSportStyle)return false;
   if(statsSetting&&(isOutdoor(c)?'Outdoor':'Indoor')!==statsSetting)return false;
-  if(statsGrade&&c.grade!==statsGrade)return false;
+  if(statsGradeMin&&gradeScore(c.grade)<gradeScore(statsGradeMin))return false;
+  if(statsGradeMax&&gradeScore(c.grade)>gradeScore(statsGradeMax))return false;
   if(statsGym&&(c.gym||'')!==statsGym)return false;
   if(statsIncline&&(c.incline||'')!==statsIncline)return false;
   const holds=(c.holdTypes||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -234,18 +235,17 @@ function filteredStats(){return state.climbs.filter(c=>{
   if(statsMove&&!moves.includes(statsMove))return false;
   return true;
 })}
-function __original_renderStats(){const all=state.climbs.filter(c=>!c.isProject&&c.type===statsType),grades=[...new Set(all.map(c=>c.grade))].sort((a,b)=>gradeScore(a)-gradeScore(b)),cs=filteredStats(),sessions=new Set(cs.map(c=>dayStart(new Date(c.date)))),hard=getHardest(cs),flashes=Object.entries(cs.filter(c=>c.isFlash).reduce((m,c)=>((m[c.grade]=(m[c.grade]||0)+1),m),{})).filter(([,n])=>n>=5).map(([g])=>g).sort((a,b)=>gradeScore(b)-gradeScore(a))[0];const counts=cs.reduce((m,c)=>((m[c.grade]=(m[c.grade]||0)+1),m),{}),max=Math.max(1,...Object.values(counts));app.innerHTML=`<div class="stack"><div class="segmented"><button onclick="statsType='Boulder';statsGrade=null;renderStats()" class="${statsType==='Boulder'?'active':''}">Boulder</button><button onclick="statsType='Sport';statsGrade=null;renderStats()" class="${statsType==='Sport'?'active':''}">Sport</button></div>${grades.length?`<div class="chips"><button class="chip ${statsGrade===null?'on':''}" onclick="statsGrade=null;renderStats()"></button>${grades.map(g=>`<button class="chip ${statsGrade===g?'on':''}" onclick="statsGrade='${g}';renderStats()">${statsType==='Boulder'?'V':'5.'}${g}</button>`).join('')}</div>`:''}<div class="metric-grid"><div class="metric"><small>Total</small><strong>${cs.length}</strong></div><div class="metric"><small>Avg. Climbs / Session</small><strong>${sessions.size?(cs.length/sessions.size).toFixed(1):'—'}</strong></div><div class="metric"><small>Hardest</small><strong>${hard?displayGrade(hard):'—'}</strong></div><div class="metric"><small>Flash Grade</small><strong>${flashes?(statsType==='Boulder'?'V':'5.')+flashes:'—'}</strong></div><div class="metric"><small>Avg. Attempts</small><strong>${cs.length?(cs.reduce((n,c)=>n+c.attempts,0)/cs.length).toFixed(1):'—'}</strong></div><div class="metric"><small>Flash Rate</small><strong>${cs.length?Math.round(cs.filter(c=>c.isFlash).length/cs.length*100)+'%':'—'}</strong></div></div><div class="card"><h3>Grade Distribution</h3><div class="bar-wrap" style="margin-top:14px">${Object.keys(counts).sort((a,b)=>gradeScore(a)-gradeScore(b)).map(g=>`<div class="bar-row"><span>${statsType==='Boulder'?'V':'5.'}${g}</span><div class="bar"><i style="width:${counts[g]/max*100}%"></i></div><b>${counts[g]}</b></div>`).join('')||'<div class="empty">No data</div>'}</div></div></div>`}
 
 
 // Start of the "Last month" window: midnight on the same day one month ago.
 function statsRangeStart(){const d=new Date(dayStart());d.setMonth(d.getMonth()-1);return d.getTime()}
 function toggleStatsFilter(key,value){
   if(key==='range'){statsRange=statsRange===value?null:value;renderStats();return}
-  const current={sportStyle:statsSportStyle,setting:statsSetting,grade:statsGrade,gym:statsGym,incline:statsIncline,hold:statsHold,move:statsMove}[key];
+  if(key==='grade'){statsGradeMin=statsGradeMax=null;renderStats();return}
+  const current={sportStyle:statsSportStyle,setting:statsSetting,gym:statsGym,incline:statsIncline,hold:statsHold,move:statsMove}[key];
   const next=current===value?null:value;
   if(key==='sportStyle')statsSportStyle=next;
   else if(key==='setting')statsSetting=next;
-  else if(key==='grade')statsGrade=next;
   else if(key==='gym')statsGym=next;
   else if(key==='incline')statsIncline=next;
   else if(key==='hold')statsHold=next;
@@ -266,8 +266,8 @@ function makeVerticalGradeChart(items){
   const peak=items.findIndex(x=>x.value===max);
   return `<div class="vertical-grade-chart" role="img" aria-label="Grade distribution"><div class="vertical-grade-bars">${items.map((item,index)=>`<div class="vertical-grade-col${index===peak?' is-peak':''}"><div class="vertical-grade-value">${item.value}</div><div class="vertical-grade-track"><div class="vertical-grade-fill" style="height:${Math.max(1,item.value/max*100)}%"></div></div><div class="vertical-grade-label">${esc(item.label)}</div></div>`).join('')}</div></div>`;
 }
-// Sends at V4+ (boulder) or 5.10b+ (sport): one bar per month (or per week when filtered to the last month), stacked by exact grade (easiest at the bottom).
-const MONTHLY_MIN_GRADE={Boulder:'4',Sport:'10b'},MONTHLY_MAX_MONTHS=12;
+// Sends in the stats grade range: one bar per month (or per week when filtered to the last month), stacked by exact grade (easiest at the bottom).
+const MONTHLY_MAX_MONTHS=12;
 // Ordered hue ramp (gold → orange → red → magenta → purple → indigo → navy) so neighbouring grades stay distinct.
 const MONTHLY_PALETTE=[[244,201,93],[242,145,60],[224,84,52],[184,40,84],[133,45,135],[86,62,163],[42,82,150],[24,44,82]];
 function monthlyGradeColor(i,n){const P=MONTHLY_PALETTE,t=(n>1?i/(n-1):1)*(P.length-1),lo=Math.floor(t),hi=Math.min(P.length-1,lo+1),f=t-lo;return `rgb(${P[lo].map((v,k)=>Math.round(v+(P[hi][k]-v)*f)).join(',')})`}
@@ -280,29 +280,39 @@ function sendBuckets(sends,weekly){
   for(let k=first;k<=now;k++){const d=new Date(Math.floor(k/12),k%12,1),mon=fmt(d,{month:'short'});out.push({key:k,label:multiYear&&d.getMonth()===0?`${mon} ’${String(d.getFullYear()).slice(2)}`:mon})}
   return {buckets:out,keyOf:c=>monthKey(c.date)};
 }
-function makeMonthlyGradeChart(climbs,weekly,type){
-  const min=MONTHLY_MIN_GRADE[type],minScore=gradeScore(min),fmtG=g=>(type==='Boulder'?'V':'5.')+g;
-  const sends=climbs.filter(c=>c.grade&&gradeScore(c.grade)>=minScore);
-  if(!sends.length)return `<div class="chart-empty">No sends at ${fmtG(min)} or above ${weekly?'in the last month':'yet'}</div>`;
+function makeMonthlyGradeChart(climbs,weekly,type,single){
+  const fmtG=g=>(type==='Boulder'?'V':'5.')+g;
+  const sends=climbs.filter(c=>c.grade);
+  if(!sends.length)return `<div class="chart-empty">No sends ${weekly?'in the last month':'yet'}</div>`;
   const grades=[...new Set(sends.map(c=>c.grade))].sort((a,b)=>gradeScore(a)-gradeScore(b));
   const {buckets,keyOf}=sendBuckets(sends,weekly),byKey=new Map(buckets.map(b=>(b.counts=Object.fromEntries(grades.map(g=>[g,0])),b.total=0,[b.key,b])));
   sends.forEach(c=>{const b=byKey.get(keyOf(c));if(b){b.counts[c.grade]++;b.total++}});
   // A single-grade filter makes every bar one colour and every % bar 100%, so force counts and skip the legend.
-  const max=Math.max(1,...buckets.map(b=>b.total)),pct=statsMonthlyPct&&!statsGrade;
+  const max=Math.max(1,...buckets.map(b=>b.total)),pct=statsMonthlyPct&&!single;
   const bars=buckets.map(b=>{const segs=grades.filter(g=>b.counts[g]).map(g=>`<div class="monthly-seg" style="height:${b.counts[g]/b.total*100}%;background:${monthlyGradeColor(grades.indexOf(g),grades.length)}" title="${esc(fmtG(g))}: ${b.counts[g]}"></div>`).join('');
     return `<div class="vertical-grade-col"><div class="vertical-grade-value">${b.total?(pct?'100%':b.total):''}</div><div class="vertical-grade-track"><div class="monthly-bar" style="height:${b.total?(pct?100:b.total/max*100):0}%">${segs}</div></div><div class="vertical-grade-label">${b.label}</div></div>`}).join('');
   const legend=grades.map((g,i)=>`<span class="monthly-key"><i style="background:${monthlyGradeColor(i,grades.length)}"></i>${esc(fmtG(g))}</span>`).join('');
-  return `<div class="vertical-grade-chart" role="img" aria-label="Sends at ${fmtG(min)} and above by ${weekly?'week':'month'}"><div class="vertical-grade-bars">${bars}</div></div>${statsGrade?'':`<div class="monthly-legend">${legend}</div>`}`;
+  return `<div class="vertical-grade-chart" role="img" aria-label="Sends by ${weekly?'week':'month'}"><div class="vertical-grade-bars">${bars}</div></div>${single?'':`<div class="monthly-legend">${legend}</div>`}`;
 }
-function monthlyGradeCard(climbs,type){
+function monthlyGradeCard(climbs,type,single){
   const weekly=statsRange==='month';
-  const pct=statsMonthlyPct&&!statsGrade,off=statsGrade?' disabled':'';
+  const pct=statsMonthlyPct&&!single,off=single?' disabled':'';
   const toggle=`<div class="chart-toggle${off}" role="group" aria-label="Show as"><button type="button" class="${pct?'':'on'}"${off} onclick="statsMonthlyPct=false;renderStats()">Count</button><button type="button" class="${pct?'on':''}"${off} onclick="statsMonthlyPct=true;renderStats()">%</button></div>`;
-  return `<div class="stats-chart-card"><div class="chart-head"><div><div class="chart-eyebrow">Progress</div><div class="stats-chart-title">Sends by ${weekly?'week':'month'}</div></div>${toggle}</div>${makeMonthlyGradeChart(climbs,weekly,type)}</div>`;
+  return `<div class="stats-chart-card"><div class="chart-head"><div><div class="chart-eyebrow">Progress</div><div class="stats-chart-title">Sends by ${weekly?'week':'month'}</div></div>${toggle}</div>${makeMonthlyGradeChart(climbs,weekly,type,single)}</div>`;
 }
+// Grade range filter: the slider spans the whole grade scale from the easiest to the hardest logged grade.
+// statsGradeMin/Max hold the chosen ends as grades; null means that end is open (at the scale's limit).
+function statsGradeScale(base){const all=statsType==='Boulder'?boulder:sport,logged=base.map(c=>all.indexOf(c.grade)).filter(i=>i>=0);return logged.length?all.slice(Math.min(...logged),Math.max(...logged)+1):[]}
+function normalizeStatsGradeRange(scale){const last=scale.length-1;let lo=statsGradeMin==null?0:scale.indexOf(statsGradeMin),hi=statsGradeMax==null?last:scale.indexOf(statsGradeMax);if(lo<0)lo=0;if(hi<0)hi=last;if(lo>hi)[lo,hi]=[hi,lo];statsGradeMin=lo>0?scale[lo]:null;statsGradeMax=hi<last?scale[hi]:null;return [lo,Math.max(lo,hi)]}
+function gradeRangeLabel(scale,lo,hi,fmt){return lo===hi?fmt(scale[lo]):`${fmt(scale[lo])} – ${fmt(scale[hi])}`}
+function gradeRangeFilter(scale,lo,hi,fmt){if(scale.length<2)return '';const last=scale.length-1,pct=i=>i/last*100;return `<div class="stats-filter-group"><div class="row between"><div class="stats-filter-label">Grade</div><div class="grade-range-value" id="gradeRangeValue">${esc(gradeRangeLabel(scale,lo,hi,fmt))}</div></div><div class="grade-range-slider" id="gradeRange" style="--lo:${pct(lo)}%;--hi:${pct(hi)}%"><div class="grade-range-track"><i></i></div><input type="range" min="0" max="${last}" step="1" value="${lo}" aria-label="Easiest grade"><input type="range" min="0" max="${last}" step="1" value="${hi}" aria-label="Hardest grade"></div><div class="grade-range-ends"><span>${esc(fmt(scale[0]))}</span><span>${esc(fmt(scale[last]))}</span></div></div>`}
+// Dragging only moves the thumbs and label; letting go applies the range. A thumb can't pass the other one.
+function setupGradeRange(scale,fmt){const el=document.querySelector('#gradeRange');if(!el)return;const [loIn,hiIn]=el.querySelectorAll('input'),label=document.querySelector('#gradeRangeValue'),last=scale.length-1;
+  const sync=moved=>{let lo=+loIn.value,hi=+hiIn.value;if(lo>hi){if(moved===loIn)loIn.value=lo=hi;else hiIn.value=hi=lo}el.style.setProperty('--lo',lo/last*100+'%');el.style.setProperty('--hi',hi/last*100+'%');loIn.style.zIndex=lo===last?3:'';label.textContent=gradeRangeLabel(scale,lo,hi,fmt)};
+  [loIn,hiIn].forEach(inp=>{inp.addEventListener('input',()=>sync(inp));inp.addEventListener('change',()=>{sync(inp);const lo=+loIn.value,hi=+hiIn.value;statsGradeMin=lo>0?scale[lo]:null;statsGradeMax=hi<last?scale[hi]:null;renderStats()})});sync()}
 function renderStats(){
   const base=state.climbs.filter(c=>!c.isProject&&c.type===statsType);
-  const grades=[...new Set(base.map(c=>c.grade).filter(Boolean))].sort((a,b)=>gradeScore(a)-gradeScore(b));
+  const scale=statsGradeScale(base),[lo,hi]=normalizeStatsGradeRange(scale),single=scale.length>1&&lo===hi;
   const gyms=statsValues(base,'gym'),incs=statsValues(base,'incline'),holds=statsValues(base,'holdTypes',true),moves=statsValues(base,'keyMoves',true);
   const cs=filteredStats(),sessions=new Set(cs.map(c=>dayStart(new Date(c.date)))),hard=getHardest(cs);
   const flashes=Object.entries(cs.filter(c=>c.isFlash).reduce((m,c)=>((m[c.grade]=(m[c.grade]||0)+1),m),{})).filter(([,n])=>n>=5).map(([g])=>g).sort((a,b)=>gradeScore(b)-gradeScore(a))[0];
@@ -311,29 +321,30 @@ function renderStats(){
   const gymItems=countSingleField(cs,'gym'),inclineItems=countSingleField(cs,'incline'),holdItems=countMultiField(cs,'holdTypes'),moveItems=countMultiField(cs,'keyMoves');
   // Active filters shown under the toolbar; tapping one removes it. The time range already shows in the range pill.
   const gradeFmt=g=>(statsType==='Boulder'?'V':'5.')+g;
-  const active=[['sportStyle',statsSportStyle],['setting',statsSetting],['grade',statsGrade,gradeFmt],['gym',statsGym],['incline',statsIncline],['hold',statsHold],['move',statsMove]].filter(([,v])=>v);
-  const activeRow=active.length?`<div class="active-filters">${active.map(([k,v,f])=>{const label=f?f(v):v;return `<button type="button" class="chip on active-filter-chip" aria-label="Remove ${esc(label)} filter" onclick="toggleStatsFilter(${esc(JSON.stringify(k))},${esc(JSON.stringify(v))})">${esc(label)}<span class="active-filter-x" aria-hidden="true">×</span></button>`}).join('')}</div>`:'';
+  const active=[['sportStyle',statsSportStyle],['setting',statsSetting],['grade',statsGradeMin||statsGradeMax?gradeRangeLabel(scale,lo,hi,gradeFmt):null],['gym',statsGym],['incline',statsIncline],['hold',statsHold],['move',statsMove]].filter(([,v])=>v);
+  const activeRow=active.length?`<div class="active-filters">${active.map(([k,v])=>{const label=v;return `<button type="button" class="chip on active-filter-chip" aria-label="Remove ${esc(label)} filter" onclick="toggleStatsFilter(${esc(JSON.stringify(k))},${esc(JSON.stringify(v))})">${esc(label)}<span class="active-filter-x" aria-hidden="true">×</span></button>`}).join('')}</div>`:'';
   const filterGroup=(title,values,current,key,format=x=>x)=>values.length?`<div class="stats-filter-group"><div class="stats-filter-label">${esc(title)}</div><div class="stats-filter-chips">${values.map(v=>statsFilterChip(format(v),v,current,key)).join('')}</div></div>`:'';
-  app.innerHTML=`<div class="stack stats-page"><div class="segmented"><button onclick="statsType='Boulder';statsSportStyle=statsSetting=statsGrade=statsGym=statsIncline=statsHold=statsMove=null;renderStats()" class="${statsType==='Boulder'?'active':''}">Boulder</button><button onclick="statsType='Sport';statsSportStyle=statsSetting=statsGrade=statsGym=statsIncline=statsHold=statsMove=null;renderStats()" class="${statsType==='Sport'?'active':''}">Sport</button></div>
-  <div class="stats-toolbar"><div class="range-pill"><i class="ico ico-calendar"></i><span>${statsRange==='month'?'Last month':'All time'}</span></div><button type="button" class="filter-btn${statsFiltersOpen?' on':''}" aria-expanded="${statsFiltersOpen}" onclick="statsFiltersOpen=!statsFiltersOpen;renderStats()"><i class="ico ico-filter"></i><span>Filters</span>${[statsRange,statsSportStyle,statsSetting,statsGrade,statsGym,statsIncline,statsHold,statsMove].filter(Boolean).length?`<span class="filter-badge">${[statsRange,statsSportStyle,statsSetting,statsGrade,statsGym,statsIncline,statsHold,statsMove].filter(Boolean).length}</span>`:''}</button></div>
+  app.innerHTML=`<div class="stack stats-page"><div class="segmented"><button onclick="statsType='Boulder';statsSportStyle=statsSetting=statsGradeMin=statsGradeMax=statsGym=statsIncline=statsHold=statsMove=null;renderStats()" class="${statsType==='Boulder'?'active':''}">Boulder</button><button onclick="statsType='Sport';statsSportStyle=statsSetting=statsGradeMin=statsGradeMax=statsGym=statsIncline=statsHold=statsMove=null;renderStats()" class="${statsType==='Sport'?'active':''}">Sport</button></div>
+  <div class="stats-toolbar"><div class="range-pill"><i class="ico ico-calendar"></i><span>${statsRange==='month'?'Last month':'All time'}</span></div><button type="button" class="filter-btn${statsFiltersOpen?' on':''}" aria-expanded="${statsFiltersOpen}" onclick="statsFiltersOpen=!statsFiltersOpen;renderStats()"><i class="ico ico-filter"></i><span>Filters</span>${[statsRange,statsSportStyle,statsSetting,statsGradeMin||statsGradeMax,statsGym,statsIncline,statsHold,statsMove].filter(Boolean).length?`<span class="filter-badge">${[statsRange,statsSportStyle,statsSetting,statsGradeMin||statsGradeMax,statsGym,statsIncline,statsHold,statsMove].filter(Boolean).length}</span>`:''}</button></div>
   ${activeRow}
-  <div class="card stats-filter-panel${statsFiltersOpen?'':' hidden'}"><div class="row between stats-filter-header"><h3>Filters</h3><button class="btn secondary stats-clear-btn" onclick="statsRange=statsSportStyle=statsSetting=statsGrade=statsGym=statsIncline=statsHold=statsMove=null;renderStats()">Clear</button></div>
+  <div class="card stats-filter-panel${statsFiltersOpen?'':' hidden'}"><div class="row between stats-filter-header"><h3>Filters</h3><button class="btn secondary stats-clear-btn" onclick="statsRange=statsSportStyle=statsSetting=statsGradeMin=statsGradeMax=statsGym=statsIncline=statsHold=statsMove=null;renderStats()">Clear</button></div>
     <div class="stats-filter-group"><div class="stats-filter-label">Time Range</div><div class="stats-filter-chips">${statsFilterChip('Last month','month',statsRange,'range')}</div></div>
     ${statsType==='Sport'?filterGroup('Sport Style',sportStyles,statsSportStyle,'sportStyle'):''}
     ${base.some(isOutdoor)?filterGroup('Setting',['Indoor','Outdoor'],statsSetting,'setting'):''}
-    ${filterGroup('Grade',grades,statsGrade,'grade',g=>(statsType==='Boulder'?'V':'5.')+g)}
+    ${gradeRangeFilter(scale,lo,hi,gradeFmt)}
     ${filterGroup('Gym',gyms,statsGym,'gym')}
     ${filterGroup('Incline',incs,statsIncline,'incline')}
     ${filterGroup('Hold Type',holds,statsHold,'hold')}
     ${filterGroup('Key Move',moves,statsMove,'move')}
   </div>
-  <div class="metric-grid"><div class="metric"><strong>${cs.length}</strong><small>Total climbs</small></div><div class="metric"><strong>${sessions.size?(cs.length/sessions.size).toFixed(1):'—'}</strong><small>Climbs / session</small></div><div class="metric"><strong>${cs.length?(cs.reduce((n,c)=>n+c.attempts,0)/cs.length).toFixed(1):'—'}</strong><small>Avg. attempts</small></div>${statsGrade?'':`<div class="metric hot"><strong>${hard?displayGrade(hard):'—'}</strong><small>Hardest grade</small></div><div class="metric"><strong>${flashes?(statsType==='Boulder'?'V':'5.')+flashes:'—'}</strong><small>Flash grade</small></div>`}<div class="metric"><strong>${cs.length?Math.round(cs.filter(c=>c.isFlash).length/cs.length*100)+'%':'—'}</strong><small>Flash rate</small></div></div>
-  ${statsGrade?'':`${statsCard('Grade profile','Grade distribution',makeVerticalGradeChart(gradeItems),gradeItems.length?`${gradeItems[0].label}–${gradeItems[gradeItems.length-1].label}`:'')}`}
-  ${statsGrade&&gradeScore(statsGrade)<gradeScore(MONTHLY_MIN_GRADE[statsType])?'':monthlyGradeCard(cs,statsType)}
+  <div class="metric-grid"><div class="metric"><strong>${cs.length}</strong><small>Total climbs</small></div><div class="metric"><strong>${sessions.size?(cs.length/sessions.size).toFixed(1):'—'}</strong><small>Climbs / session</small></div><div class="metric"><strong>${cs.length?(cs.reduce((n,c)=>n+c.attempts,0)/cs.length).toFixed(1):'—'}</strong><small>Avg. attempts</small></div>${single?'':`<div class="metric hot"><strong>${hard?displayGrade(hard):'—'}</strong><small>Hardest grade</small></div><div class="metric"><strong>${flashes?(statsType==='Boulder'?'V':'5.')+flashes:'—'}</strong><small>Flash grade</small></div>`}<div class="metric"><strong>${cs.length?Math.round(cs.filter(c=>c.isFlash).length/cs.length*100)+'%':'—'}</strong><small>Flash rate</small></div></div>
+  ${single?'':`${statsCard('Grade profile','Grade distribution',makeVerticalGradeChart(gradeItems),gradeItems.length?`${gradeItems[0].label}–${gradeItems[gradeItems.length-1].label}`:'')}`}
+  ${monthlyGradeCard(cs,statsType,single)}
   ${statsGym?'':statsCard('Location','Climbs by gym',makeStatPieChart(gymItems,{ariaLabel:'Climbs by gym',centerLabel:'Climbs'}))}
   ${statsIncline?'':statsCard('Terrain','Inclines',makeStatPieChart(inclineItems,{ariaLabel:'Incline distribution',centerLabel:'Climbs'}))}
   ${statsCard('Grips','Hold types',makeStatPieChart(holdItems,{ariaLabel:'Hold type distribution',centerLabel:'Uses'}))}
   ${statsCard('Technique','Key moves',makeStatPieChart(moveItems,{ariaLabel:'Key move distribution',centerLabel:'Uses'}))}</div>`;
+  setupGradeRange(scale,gradeFmt);
 }
 
 const LIFTS=['Bench Press','Squat','Weighted Pullup'];

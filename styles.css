@@ -314,6 +314,20 @@ dialog:has(#climbForm) .modal-body{flex:1;min-height:0;overflow-y:auto;overscrol
 .active-filter-x{font-size:14px;line-height:1;font-weight:400;opacity:.7}
 .stats-filter-chips{display:flex;flex-wrap:wrap;gap:6px;width:100%;min-width:0}
 .stats-filter-chip{max-width:100%;padding:9px 11px;overflow-wrap:anywhere}
+/* Two range inputs stacked on one track; only their thumbs take pointer input. The track is inset by half a thumb so --lo/--hi line up with thumb centres. */
+.grade-range-value{font-size:13px;font-weight:600;color:var(--ink)}
+.grade-range-slider{position:relative;height:28px;touch-action:pan-y}
+.grade-range-track{position:absolute;top:12px;left:11px;right:11px;height:4px;border-radius:2px;background:var(--chip)}
+.grade-range-track i{position:absolute;top:0;bottom:0;left:var(--lo);right:calc(100% - var(--hi));border-radius:2px;background:var(--accent)}
+.grade-range-slider input{position:absolute;z-index:2;inset:0;width:100%;height:28px;margin:0;padding:0;border:0;border-radius:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.grade-range-slider input:focus{outline:none;border:0}
+.grade-range-slider input::-webkit-slider-runnable-track{height:28px;background:none}
+.grade-range-slider input::-moz-range-track{height:28px;background:none}
+.grade-range-slider input::-webkit-slider-thumb{width:22px;height:22px;margin-top:3px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer;pointer-events:auto;-webkit-appearance:none;appearance:none}
+.grade-range-slider input::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer;pointer-events:auto}
+.grade-range-slider input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent-line);outline-offset:2px}
+.grade-range-slider input:focus-visible::-moz-range-thumb{outline:2px solid var(--accent-line);outline-offset:2px}
+.grade-range-ends{display:flex;justify-content:space-between;font:400 10px/12px var(--font-mono);color:var(--muted)}
 
 .climb-stats-charts,.stats-chart-card{min-width:0}
 .stats-chart-card{display:grid;gap:22px;width:100%;padding:17px 15px;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface);touch-action:pan-y}
